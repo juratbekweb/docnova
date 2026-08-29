@@ -1,0 +1,57 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
+import { RegisterForm } from "@/components/auth/RegisterForm";
+
+export default function RegisterPage() {
+  const router = useRouter();
+  const [_error, setError] = useState<string | null>(null);
+
+  const handleRegister = async (data: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    password: string;
+  }) => {
+    try {
+      const response = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: data.email,
+          name: `${data.firstName} ${data.lastName}`,
+          phone: data.phone,
+          password: data.password,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        setError(result.error || "Registration failed");
+        throw new Error(result.error || "Registration failed");
+      }
+      
+      router.push("/login");
+    } catch (error) {
+      setError((error as Error).message || "Something went wrong. Please try again.");
+      throw error;
+    }
+  };
+
+  return (
+    <div className="auth-bg flex min-h-screen items-center justify-center px-4 py-12">
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="relative z-10 w-full max-w-md"
+      >
+        <RegisterForm onSubmit={handleRegister} />
+      </motion.div>
+    </div>
+  );
+}
